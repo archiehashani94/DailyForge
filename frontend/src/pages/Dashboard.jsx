@@ -246,7 +246,7 @@ const handleDuplicateRoutine = async () => {
               {savedRoutines.map((routine) => (
                 <li
                   key={routine._id}
-                  onClick={() => navigate("/routine-builder")}
+                  onClick={() => navigate(`/routine-builder?routineId=${routine._id}`)}
                   className="border-l-4 border-primary rounded-xl p-4 bg-white/80 hover:bg-white dark:bg-slate-800/80 dark:hover:bg-slate-800 shadow-sm hover:shadow-md transition-all duration-200 animate-in cursor-pointer hover-lift"
                 >
                   <div className="flex items-start justify-between gap-3">

@@ -43,17 +43,18 @@ const useTasks = () => {
 
   // update task
   const updateTask = async (id, updates) => {
+    const taskId = String(id);
     // Optimistic update for instant UI feedback
     setTasks((prev) =>
-      prev.map((t) => (t._id === id ? { ...t, ...updates } : t))
+      prev.map((t) => (String(t._id) === taskId ? { ...t, ...updates } : t))
     );
     try {
-      const res = await api.put(`/tasks/${id}`, updates);
+      const res = await api.put(`/tasks/${taskId}`, updates);
       // Use the authoritative server response to update local state
       // This ensures we have the exact data the database persisted
       if (res.data?.task) {
         setTasks((prev) =>
-          prev.map((t) => (t._id === id ? res.data.task : t))
+          prev.map((t) => (String(t._id) === taskId ? res.data.task : t))
         );
       } else {
         await getTasks();

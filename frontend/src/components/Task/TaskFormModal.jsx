@@ -105,14 +105,18 @@ export default function TaskFormModal({ task, onClose, onSubmit, errorMessage, o
       return alert("Due date cannot be more than 1 year in the future");
     }
 
-    onSubmit({
+    const payload = {
       title: title.trim(),
       description: description.trim(),
       tags: tags,
       priority,
       status: task ? task.status : "Due",
       dueDate,
-    });
+    };
+    if (task?.status === "Completed" && task.actualDuration != null) {
+      payload.actualDuration = task.actualDuration;
+    }
+    onSubmit(payload);
   };
 
   const toggleTag = (tagName) => {

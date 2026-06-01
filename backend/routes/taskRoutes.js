@@ -57,6 +57,7 @@ const taskUpdateValidationRules = [
     .withMessage("Status must be Due or Completed"),
   body("actualDuration")
     .optional({ values: "null" })
+    .toInt()
     .isInt({ min: 1 })
     .withMessage("Actual duration must be a positive number"),
 ];

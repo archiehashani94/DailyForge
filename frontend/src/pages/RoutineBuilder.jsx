@@ -12,7 +12,7 @@ import WeeklyGrid from "../components/Routine/WeeklyGrid";
 import TaskFormModal from "../components/Task/TaskFormModal";
 import RoutineCard from "../components/Routine/RoutineCard.jsx";
 import useTasks from "../hooks/useTasks.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Download } from "lucide-react";
 import { toPng } from "html-to-image";
 import api from "../api/axios.js";
@@ -22,6 +22,7 @@ import { useScrollThenOpen } from "../hooks/useScrollThenOpen.js";
 export default function RoutineBuilder() {
   const { addTask, tasks } = useTasks();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [scheduledTasks, setScheduledTasks] = useState([]);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
@@ -33,6 +34,7 @@ export default function RoutineBuilder() {
   const [description, setDescription] = useState("");
   const [activeTask, setActiveTask] = useState(null);
   const gridRef = useRef(null);
+  const hasLoadedFromUrl = useRef(false);
 
   const exportToImage = async () => {
     if (!gridRef.current) return;
@@ -97,6 +99,33 @@ export default function RoutineBuilder() {
   setActiveRoutine(restoredRoutines);
 
   }, [savedRoutines]);
+
+  // Load a specific routine into the grid when navigated from Dashboard
+  useEffect(() => {
+    const routineId = searchParams.get("routineId");
+    if (!routineId || hasLoadedFromUrl.current) return;
+    if (!savedRoutines.length) return;
+
+    const routine = savedRoutines.find((r) => r._id === routineId);
+    if (!routine) return;
+
+    // Wait until tasks are available so titles resolve correctly
+    if (routine.items.length > 0 && tasks.length === 0) return;
+
+    const loaded = routine.items.map((item) => {
+      const task = tasks.find((t) => t._id === item.taskId);
+      return {
+        taskId: item.taskId,
+        title: task?.title || "Unknown Task",
+        day: item.day,
+        startTime: item.startTime,
+        duration: item.duration,
+      };
+    });
+
+    setScheduledTasks(loaded);
+    hasLoadedFromUrl.current = true;
+  }, [savedRoutines, tasks, searchParams]);
 
   const fetchRoutines = async () => {
     try {
