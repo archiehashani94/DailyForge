@@ -43,15 +43,26 @@ const useTasks = () => {
 
   // update task
   const updateTask = async (id, updates) => {
+    // Optimistic update for instant UI feedback
     setTasks((prev) =>
       prev.map((t) => (t._id === id ? { ...t, ...updates } : t))
     );
     try {
-      await api.put(`/tasks/${id}`, updates);
-      await getTasks();
+      const res = await api.put(`/tasks/${id}`, updates);
+      // Use the authoritative server response to update local state
+      // This ensures we have the exact data the database persisted
+      if (res.data?.task) {
+        setTasks((prev) =>
+          prev.map((t) => (t._id === id ? res.data.task : t))
+        );
+      } else {
+        await getTasks();
+      }
     } catch (error) {
-      console.log(error?.response?.data?.message || "Failed to update task");
+      console.error(error?.response?.data?.message || "Failed to update task");
+      // Revert optimistic update on failure by refetching from server
       await getTasks();
+      throw error;
     }
   };
 

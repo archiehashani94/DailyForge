@@ -149,8 +149,13 @@ export const updateTask = async (req, res) => {
       });
     }
 
-    // fetch update task details
-    const updates = req.body;
+    const updates = { ...req.body };
+    if ("actualDuration" in updates) {
+      updates.actualDuration =
+        updates.actualDuration === null || updates.actualDuration === ""
+          ? null
+          : Number(updates.actualDuration);
+    }
 
     // validate title length if title is being updated
     if (updates.title && updates.title.trim().length > 50) {

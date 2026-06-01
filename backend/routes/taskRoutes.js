@@ -55,6 +55,10 @@ const taskUpdateValidationRules = [
     .optional()
     .isIn(["Due", "Completed"])
     .withMessage("Status must be Due or Completed"),
+  body("actualDuration")
+    .optional({ values: "null" })
+    .isInt({ min: 1 })
+    .withMessage("Actual duration must be a positive number"),
 ];
 
 // router object for task
